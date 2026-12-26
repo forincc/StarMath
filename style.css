@@ -18,6 +18,7 @@ body {
     overflow: hidden;
     font-family: var(--ui-font);
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
     display: flex;
     flex-direction: column;
@@ -36,6 +37,7 @@ a:hover {
 .game-wrapper {
     max-width: 100%;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -954,6 +956,13 @@ select:focus-visible {
     text-shadow: 0 0 10px rgba(94, 196, 255, 0.5);
     font-family: var(--ui-font);
     line-height: 1;
+}
+
+.level-transition h2 span {
+    font-family: inherit;
+    font-weight: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
 }
 
 .level-stats {
@@ -2837,8 +2846,8 @@ select:focus-visible {
     }
 
     .game-container.with-keyboard .input-area {
-        bottom: calc(var(--kb-height) + 10px);
-        /* 平板：键盘约216px + 10px安全间隙 */
+        bottom: calc(var(--kb-height) + 38px);
+        /* 平板：真实键盘高度 + 战机半高 + 安全间隙 */
     }
 }
 
@@ -2851,8 +2860,7 @@ select:focus-visible {
     }
 
     .game-wrapper {
-        padding: 0 10px;
-        margin-top: 10px;
+        padding: 10px 10px 0;
     }
 
     /* 游戏标题调整 */
@@ -3114,8 +3122,8 @@ select:focus-visible {
 
     /* 当显示虚拟键盘时，将输入区域（炮台）移到键盘上方 */
     .game-container.with-keyboard .input-area {
-        bottom: calc(var(--kb-height) + 10px);
-        /* 手机：键盘约216px + 10px安全间隙 */
+        bottom: calc(var(--kb-height) + 38px);
+        /* 手机：真实键盘高度 + 战机半高 + 安全间隙 */
     }
 
     /* 调整答案显示位置 - 在炮塔上方10px左右，与PC端保持一致 */
@@ -3265,8 +3273,8 @@ select:focus-visible {
     }
 
     .game-container.with-keyboard .input-area {
-        bottom: calc(var(--kb-height) + 6px);
-        /* 小屏手机：键盘约198px + 6px安全间隙 */
+        bottom: calc(var(--kb-height) + 34px);
+        /* 小屏手机：真实键盘高度 + 战机半高(约25~30px) + 安全间隙 */
     }
 
     .game-container.with-keyboard .answer-display {
@@ -3359,6 +3367,17 @@ select:focus-visible {
     .button-container {
         flex-direction: column-reverse;
         /* 480px以下按钮垂直排列，主按钮保持在上方 */
+    }
+
+    .settings-panel .button-container {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .settings-panel .button-container button {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
     }
 }
 
@@ -3461,8 +3480,8 @@ select:focus-visible {
     }
 
     .game-container.with-keyboard .input-area {
-        bottom: 175px;
-        /* 横屏时虚拟键盘更紧凑 */
+        bottom: calc(var(--kb-height) + 30px);
+        /* 横屏：真实键盘高度 + 战机半高 + 安全间隙 */
     }
 
     .game-container.with-keyboard .answer-display {

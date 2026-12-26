@@ -4777,6 +4777,16 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // 动态测量虚拟键盘真实高度写入 CSS 变量，避免不同手机/浏览器下战机被遮挡
+    function updateVirtualKeyboardHeight() {
+        if (!virtualKeyboard || !gameContainer || !virtualKeyboard.classList.contains('show')) return;
+        const rect = virtualKeyboard.getBoundingClientRect();
+        if (rect.height > 0) {
+            gameContainer.style.setProperty('--kb-height', `${Math.ceil(rect.height)}px`);
+            resizeEquationsCanvas();
+        }
+    }
+
     // 根据当前窗口与设备状态同步虚拟键盘和输入框模式
     function syncVirtualKeyboardMode() {
         if (!virtualKeyboard || !answerInput) return;
@@ -4788,6 +4798,8 @@ document.addEventListener('DOMContentLoaded', function () {
             answerInput.setAttribute('inputmode', 'none');
             if (gameActive && !levelTransition.classList.contains('active') && !gameOverPanel.classList.contains('active')) {
                 showVirtualKeyboard();
+            } else {
+                updateVirtualKeyboardHeight();
             }
         } else {
             // 宽屏下恢复原生物理键盘输入并隐藏虚拟键盘
@@ -4813,6 +4825,10 @@ document.addEventListener('DOMContentLoaded', function () {
         // 防止页面滚动
         document.body.style.overflow = 'hidden';
         document.documentElement.style.overflow = 'hidden';
+
+        // 立即及下一帧动态同步真实键盘高度，确保战机始终停在键盘上方且轨迹重瞄准确
+        updateVirtualKeyboardHeight();
+        requestAnimationFrame(updateVirtualKeyboardHeight);
 
         // 确保输入框获得焦点但不弹出原生键盘
         answerInput.focus();
