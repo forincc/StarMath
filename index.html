@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星算战机 - StarMath</title>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preload" as="image" href="bg.webp" type="image/webp">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- 星空背景 -->
+    <div class="starry-background" id="starry-background"></div>
+
+    <div class="game-wrapper">
+        <!-- 游戏标题 -->
+        <div class="game-title">
+            <h1>Star<span>Math</span></h1>
+            <p class="subtitle">星算战机</p>
+        </div>
+
+        <!-- 游戏区域 -->
+        <div class="game-container" id="game-container">
+            <div class="game-stats">
+                <div class="stat">
+                    <span id="level">1</span>
+                    <label>关卡</label>
+                </div>
+                <div class="stat">
+                    <span id="score">0</span>
+                    <label>当前得分</label>
+                </div>
+                <div class="stat hidden-stat">
+                    <span id="time">60</span>
+                    <label>秒</label>
+                </div>
+                <div class="stat">
+                    <div id="level-progress" class="progress-dots" aria-label="进度 0/10"></div>
+                    <label>进度</label>
+                </div>
+                <div class="stat special-attack">
+                    <div id="special-attack-count" class="skill-icons" aria-label="星空扫射 1/3"></div>
+                    <label>星空扫射</label>
+                </div>
+                <div class="stat shockwave-attack">
+                    <div id="shockwave-attack-count" class="skill-icons" aria-label="雷霆冲击 1/3"></div>
+                    <label>雷霆冲击</label>
+                </div>
+            </div>
+
+            <div class="game-area">
+                <!-- 掉落的问题绘制区域（单层高清 Canvas，彻底消除慢速斜移抖动） -->
+                <div id="equations-container" class="equations-container">
+                    <canvas id="equations-canvas" class="equations-canvas" aria-hidden="true"></canvas>
+                </div>
+
+                <!-- 输入区域 -->
+                <div id="input-area" class="input-area">
+                    <div id="shooter" class="cannon">
+                        <img src="cannon.svg" alt="炮台" class="cannon-img">
+                    </div>
+                    <div class="answer-display">
+                        <span id="answer-display"></span>
+                    </div>
+                    <input type="number" id="answer-input" class="answer-input" maxlength="4" autocomplete="off"
+                        placeholder="" inputmode="numeric">
+                </div>
+
+                <!-- 子弹和爆炸效果容器 -->
+                <div id="effects-container" class="effects-container"></div>
+            </div>
+
+            <!-- 历史记录 -->
+            <div class="history-container">
+                <ul id="history-list">
+                    <!-- 这里将显示历史记录 -->
+                </ul>
+            </div>
+
+            <!-- 移动端软键盘 -->
+            <div class="virtual-keyboard" id="virtual-keyboard" style="position: fixed; bottom: 0;">
+                <div class="keyboard-row">
+                    <button class="key-btn number-key" data-key="1">1</button>
+                    <button class="key-btn number-key" data-key="2">2</button>
+                    <button class="key-btn number-key" data-key="3">3</button>
+                    <button class="key-btn action-key backspace-key" data-key="backspace">
+                        <span class="key-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                                <line x1="18" y1="9" x2="12" y2="15"></line>
+                                <line x1="12" y1="9" x2="18" y2="15"></line>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+                <div class="keyboard-row keyboard-row-2">
+                    <button class="key-btn number-key" data-key="4">4</button>
+                    <button class="key-btn number-key" data-key="5">5</button>
+                    <button class="key-btn number-key" data-key="6">6</button>
+                    <button class="key-btn action-key enter-key enter-key-tall" data-key="enter" rowspan="2"
+                        aria-label="雷霆冲击">
+                        <span class="key-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="3.2" fill="currentColor" opacity="1"></circle>
+                                <circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="2.6"
+                                    opacity="0.6"></circle>
+                                <circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2.3"
+                                    opacity="0.3"></circle>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+                <div class="keyboard-row keyboard-row-3">
+                    <button class="key-btn number-key" data-key="7">7</button>
+                    <button class="key-btn number-key" data-key="8">8</button>
+                    <button class="key-btn number-key" data-key="9">9</button>
+                </div>
+                <div class="keyboard-row keyboard-row-4">
+                    <button class="key-btn number-key" data-key="0">0</button>
+                    <button class="key-btn number-key" data-key=".">.</button>
+                    <button class="key-btn action-key space-key" data-key="space" aria-label="星空扫射">
+                        <span class="key-icon key-icon-bullets">
+                            <svg viewBox="0 0 14 24" aria-hidden="true">
+                                <path d="M7 1.5C4.2 5.2 3 9 3 13.5v4h8v-4C11 9 9.8 5.2 7 1.5Z" fill="currentColor">
+                                </path>
+                                <rect x="3" y="19" width="8" height="3.2" rx="1" fill="currentColor" opacity="0.85">
+                                </rect>
+                            </svg>
+                            <svg viewBox="0 0 14 24" aria-hidden="true">
+                                <path d="M7 1.5C4.2 5.2 3 9 3 13.5v4h8v-4C11 9 9.8 5.2 7 1.5Z" fill="currentColor">
+                                </path>
+                                <rect x="3" y="19" width="8" height="3.2" rx="1" fill="currentColor" opacity="0.85">
+                                </rect>
+                            </svg>
+                            <svg viewBox="0 0 14 24" aria-hidden="true">
+                                <path d="M7 1.5C4.2 5.2 3 9 3 13.5v4h8v-4C11 9 9.8 5.2 7 1.5Z" fill="currentColor">
+                                </path>
+                                <rect x="3" y="19" width="8" height="3.2" rx="1" fill="currentColor" opacity="0.85">
+                                </rect>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 开始游戏画面 -->
+        <div class="start-screen" id="start-screen">
+            <div class="logo">Star&thinsp;<span>Math</span></div>
+            <p class="tagline">抵御口算题的进攻，保卫银河系！</p>
+            <button id="start-btn" class="start-btn">开始游戏</button>
+            <button id="settings-btn" class="settings-btn">设置</button>
+        </div>
+
+        <!-- 设置面板 -->
+        <div class="settings-panel" id="settings-panel">
+            <h2>游戏设置</h2>
+            <div class="settings-content">
+                <div class="setting-group">
+                    <label for="start-stage">起始阶段：</label>
+                    <select id="start-stage">
+                        <option value="1">10以内启蒙（1-10）</option>
+                        <option value="11">20以内进退位（11-20）</option>
+                        <option value="21">100以内加减（21-30）</option>
+                        <option value="31">表内乘除（31-40）</option>
+                        <option value="41">四则混合（41-50）</option>
+                        <option value="51">进阶心算（51-60）</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="falling-speed">掉落速度：</label>
+                    <select id="falling-speed">
+                        <option value="slow">慢速</option>
+                        <option value="normal" selected>中速</option>
+                        <option value="fast">快速</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label>音乐音效：</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="sound-enabled" checked> 音效</label>
+                        <label><input type="checkbox" id="bgmusic-enabled" checked> 背景音乐</label>
+                    </div>
+                </div>
+
+                <div class="setting-group setting-progress" id="progress-setting-group">
+                    <label>历史进度：</label>
+                    <div class="progress-summary">
+                        <span id="settings-progress-text">尚未通关</span>
+                        <button type="button" id="reset-progress-btn" class="reset-progress-btn">重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button id="cancel-settings-btn" class="cancel-btn">返回</button>
+                <button id="start-game-btn" class="start-btn">开始游戏</button>
+            </div>
+        </div>
+
+        <!-- 关卡过渡画面 -->
+        <div class="level-transition" id="level-transition">
+            <h2>关卡 <span id="level-number">1</span> 完成!</h2>
+            <p class="level-complete-tagline" id="level-complete-tagline">下一关：第 2 关</p>
+            <div class="level-reward" id="level-reward"></div>
+            <div class="level-stats">
+                <div class="stat-item">
+                    <span>当前得分:</span><span id="level-score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>全部得分:</span><span id="level-total-score">0</span>
+                </div>
+            </div>
+            <button id="next-level-btn" class="next-level-btn">下一关</button>
+        </div>
+
+        <!-- 游戏结束面板 -->
+        <div class="game-over-panel" id="game-over-panel">
+            <h2 id="game-over-msg">Game Over!</h2>
+            <p class="game-over-tagline">银河系已被口算题占领！</p>
+            <div class="level-stats">
+                <div class="stat-item">
+                    <span>当前得分:</span><span id="final-score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>全部得分:</span><span id="final-total-score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>到达关卡:</span><span id="final-level">1</span>
+                </div>
+            </div>
+            <div class="button-container">
+                <button id="back-to-menu-btn" class="cancel-btn">返回主菜单</button>
+                <button id="play-again-btn" class="start-btn">重新开始</button>
+            </div>
+        </div>
+
+        <!-- 失焦暂停提示弹层 -->
+        <div class="pause-overlay" id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <div class="pause-panel">
+                <h2 id="pause-title">游戏已暂停</h2>
+                <p class="pause-hint">点击下方按钮继续游戏</p>
+                <button type="button" id="resume-btn" class="start-btn pause-resume-btn">继续游戏</button>
+            </div>
+        </div>
+
+        <!-- 自定义重置确认弹层（替代浏览器原生 confirm） -->
+        <div class="pause-overlay confirm-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+            <div class="pause-panel confirm-panel">
+                <h2 id="confirm-title">重置进度</h2>
+                <p class="pause-hint">确定要清空历史关卡进度和最高分记录吗？</p>
+                <div class="confirm-actions">
+                    <button type="button" id="confirm-ok-btn" class="confirm-danger-btn">确定重置</button>
+                    <button type="button" id="confirm-cancel-btn" class="cancel-btn confirm-cancel-btn">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 音效元素 -->
+    <audio id="correct-sound" src="audio/correct.mp3" preload="auto"></audio>
+    <audio id="wrong-sound" src="audio/wrong.mp3" preload="auto"></audio>
+    <audio id="type-sound" src="audio/type.mp3" preload="auto"></audio>
+    <audio id="game-over-sound" src="audio/gameover.mp3" preload="auto"></audio>
+    <audio id="level-up-sound" src="audio/levelup.mp3" preload="auto"></audio>
+    <audio id="shoot-sound" src="audio/shoot.mp3" preload="auto"></audio>
+    <audio id="explosion-sound" src="audio/explosion.mp3" preload="auto"></audio>
+    <audio id="background-music" src="audio/background.mp3" loop preload="auto"></audio>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

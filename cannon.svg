@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="48px" height="68px" viewBox="0 0 48 68" xmlns="http://www.w3.org/2000/svg" fill="none">
+    <defs>
+        <linearGradient id="wingLeftGrad" x1="24" y1="4" x2="10" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.55" stop-color="#d7e4f2"/>
+            <stop offset="1" stop-color="#8da6c2"/>
+        </linearGradient>
+        <linearGradient id="wingRightGrad" x1="24" y1="4" x2="38" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#c6d8ec"/>
+            <stop offset="0.6" stop-color="#7c96b4"/>
+            <stop offset="1" stop-color="#4e6785"/>
+        </linearGradient>
+        <linearGradient id="cockpitGrad" x1="24" y1="18" x2="24" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#c9f7ff"/>
+            <stop offset="0.55" stop-color="#43b8ff"/>
+            <stop offset="1" stop-color="#1d74b8"/>
+        </linearGradient>
+        <linearGradient id="engGrad" x1="24" y1="52" x2="24" y2="66" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ffffff"/>
+            <stop offset="0.45" stop-color="#7cd8ff"/>
+            <stop offset="1" stop-color="#7cd8ff" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+    <style>
+        .flame {
+            transform-box: fill-box;
+            transform-origin: center top;
+        }
+        .flame-left {
+            animation: flamePulse 0.6s ease-in-out infinite alternate;
+        }
+        .flame-right {
+            animation: flamePulse 0.6s ease-in-out -0.08s infinite alternate;
+        }
+        @keyframes flamePulse {
+            0% {
+                transform: scale(0.96, 0.90);
+                opacity: 0.86;
+            }
+            100% {
+                transform: scale(1.02, 1.10);
+                opacity: 1;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .flame-left,
+            .flame-right {
+                animation: none;
+            }
+        }
+    </style>
+    <!-- 尾部双引擎冰蓝柔和渐变动态微光 -->
+    <ellipse class="flame flame-left" cx="19" cy="58.4" rx="3.2" ry="5.8" fill="url(#engGrad)" opacity="0.95"/>
+    <ellipse class="flame flame-right" cx="29" cy="58.4" rx="3.2" ry="5.8" fill="url(#engGrad)" opacity="0.95"/>
+    <!-- 圆滑外翼暗钢蓝 + 清晰亮银轮廓 -->
+    <path d="M24 5.5 C27.2 14 35.8 31.5 41.2 43.2 Q42.8 46.8 40 49.4 L36.6 51.8 Q34.4 53.2 32.5 50.8 L29 45.2 L24 46.8 L19 45.2 L15.5 50.8 Q13.6 53.2 11.4 51.8 L8 49.4 Q5.2 46.8 6.8 43.2 C12.2 31.5 20.8 14 24 5.5 Z" fill="#3b516b" stroke="#bdd5ef" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- 圆滑左右分面实色主翼（严格收在外翼轮廓内） -->
+    <path d="M24 5.8 C21 15 16.2 28 11.4 41.8 Q10.4 44.6 13.4 44.2 L18.5 43.4 L24 39.8 Z" fill="url(#wingLeftGrad)"/>
+    <path d="M24 5.8 C27 15 31.8 28 36.6 41.8 Q37.6 44.6 34.6 44.2 L29.5 43.4 L24 39.8 Z" fill="url(#wingRightGrad)"/>
+    <!-- 中脊双面高光 -->
+    <path d="M24 4.8 Q22.2 18.5 20.8 33.2 L24 40.8 Z" fill="#ffffff"/>
+    <path d="M24 4.8 Q25.8 18.5 27.2 33.2 L24 40.8 Z" fill="#dceaf8"/>
+    <!-- 引擎喷口金属实体 -->
+    <rect x="16.2" y="50" width="5.6" height="3.6" rx="1.4" fill="#9db5cf" stroke="#2c3e55" stroke-width="0.6"/>
+    <rect x="26.2" y="50" width="5.6" height="3.6" rx="1.4" fill="#7c96b4" stroke="#2c3e55" stroke-width="0.6"/>
+    <!-- 炮尖冰蓝聚焦 -->
+    <circle cx="24" cy="4.2" r="2.3" fill="#d8f7ff" stroke="#5ec4ff" stroke-width="0.7"/>
+    <!-- 圆润驾驶舱玻璃 -->
+    <path d="M24 18.8 Q27.6 24.5 27.2 28.4 Q26.6 32.2 24 33.6 Q21.4 32.2 20.8 28.4 Q20.4 24.5 24 18.8 Z" fill="url(#cockpitGrad)" stroke="#eef7ff" stroke-width="0.8"/>
+    <path d="M24 20.5 Q22.2 24.5 22 27.8 L24 26.5 Z" fill="#e2f9ff"/>
+</svg>
