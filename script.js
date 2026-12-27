@@ -12,15 +12,25 @@ document.addEventListener('DOMContentLoaded', function () {
     // 碰撞检测调试开关 - 设置为true可以显示碰撞区域
     window.DEBUG_COLLISION = false;
 
-    // 动态判断是否应显示虚拟键盘（宽屏下始终关闭，避免触屏笔记本和平板横屏误显示）
+    // 按操作系统判断是否为移动/平板系统（Android / iOS / iPadOS 13+ / 鸿蒙等）
+    // 桌面系统（Windows / 真 macOS / Linux）即使拉窄窗口或带触屏也不弹出软键盘
     let virtualKeyboardInitialized = false;
+    function isMobileOrTabletOS() {
+        const ua = navigator.userAgent || '';
+        const uadPlatform = (navigator.userAgentData && navigator.userAgentData.platform) || '';
+        const legacyPlatform = navigator.platform || '';
+        const maxTouchPoints = navigator.maxTouchPoints || 0;
+
+        // iPadOS 13+ 默认将 UA 伪装为 Mac，需结合 maxTouchPoints > 1 区分真 Mac
+        const isIPadOS = (/Macintosh/i.test(ua) || legacyPlatform === 'MacIntel') && maxTouchPoints > 1;
+        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|HarmonyOS|OpenHarmony|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        const isMobileUAData = /Android|iOS|HarmonyOS/i.test(uadPlatform);
+
+        return isIPadOS || isMobileUA || isMobileUAData;
+    }
+
     function shouldShowVirtualKeyboard() {
-        if (window.matchMedia('(min-width: 1025px)').matches) {
-            return false;
-        }
-        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
-        return isMobileUA || isCoarsePointer || window.innerWidth <= 768;
+        return isMobileOrTabletOS();
     }
 
     // DOM元素
@@ -4726,7 +4736,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 updateShockwaveAttackDisplay();
             }, 1000); // 冷却时间
-        }, 2200); // 略大于CSS中定义的1.6秒动画时间
+        }, 2600); // 略大于CSS中定义的2.4秒动画时间
     }
 
     // 获取所有方程的位置信息（直接读取内存坐标）
@@ -4763,8 +4773,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // 计算冲击波击中方程的时间
     function calculateHitTime(distance, eqRadius) {
         const hitDistance = Math.max(0, distance - eqRadius);
-        const hitTime = (hitDistance / shockwaveAttackRadius) * 1280;
-        return Math.max(0, Math.min(hitTime, 1600));
+        const hitTime = (hitDistance / shockwaveAttackRadius) * 1920;
+        return Math.max(0, Math.min(hitTime, 2400));
     }
 
     // 设置碰撞检测时间线
@@ -4847,7 +4857,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (shockwave.parentNode) {
                 shockwave.remove();
             }
-        }, 1700); // 略大于CSS中定义的1.6秒动画时间
+        }, 2500); // 略大于CSS中定义的2.4秒动画时间
     }
 
     // 重置炮塔状态
@@ -4936,11 +4946,22 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+            syncVirtualKeyboardMode();
+            updateVirtualKeyboardHeight();
+        }, 120);
+    });
+
     // 根据当前窗口与设备状态同步虚拟键盘和输入框模式
     function syncVirtualKeyboardMode() {
+        const useVirtualKb = shouldShowVirtualKeyboard();
+        if (document.body) {
+            document.body.classList.toggle('is-mobile-os', useVirtualKb);
+        }
         if (!virtualKeyboard || !answerInput) return;
 
-        if (shouldShowVirtualKeyboard()) {
+        if (useVirtualKb) {
             initVirtualKeyboard();
             // 阻止移动设备上的原生键盘弹出
             answerInput.setAttribute('readonly', 'readonly');

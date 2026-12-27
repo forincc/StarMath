@@ -664,10 +664,8 @@ select:focus-visible {
     pointer-events: none;
 }
 
-@media (max-width: 1024px) {
-    .in-game-settings-btn {
-        display: none !important;
-    }
+body.is-mobile-os .in-game-settings-btn {
+    display: none !important;
 }
 
 .key-icon-settings {
@@ -2093,7 +2091,7 @@ select:focus-visible {
     box-shadow: 0 0 28px rgba(94, 196, 255, 0.42), inset 0 0 28px rgba(94, 196, 255, 0.38);
     opacity: 0.9;
     will-change: transform, opacity;
-    animation: shockwaveExpand 1.6s ease-out forwards;
+    animation: shockwaveExpand 2.4s ease-out forwards;
 }
 
 @keyframes shockwaveExpand {
@@ -2490,6 +2488,18 @@ select:focus-visible {
 
 .game-container.with-keyboard {
     --kb-height: 216px;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.game-container.with-keyboard .input-area {
+    height: 60px;
+    bottom: calc(var(--kb-height) + 6px);
+    /* 移动/平板统一显式给足 60px 战机容器高度，确保喷口与尾焰完整停在键盘上方 */
+}
+
+.game-container.with-keyboard .answer-display {
+    bottom: 58px;
 }
 
 .game-container.with-keyboard .level-title {
@@ -2955,8 +2965,9 @@ select:focus-visible {
     }
 
     .game-container.with-keyboard .input-area {
-        bottom: calc(var(--kb-height) + 8px);
-        /* 平板：.input-area 自带 50px 高，留出约 8px 余量确保完整贴近键盘上方 */
+        height: 60px;
+        bottom: calc(var(--kb-height) + 6px);
+        /* 平板：.input-area 显式 60px 高 + 6px 余量，完整露出 60px 战机与尾焰 */
     }
 }
 
@@ -3241,14 +3252,15 @@ select:focus-visible {
 
     /* 当显示虚拟键盘时，将输入区域（炮台）移到键盘上方 */
     .game-container.with-keyboard .input-area {
-        bottom: calc(var(--kb-height) + 4px);
-        /* 手机：.input-area 自带 50px 高 + padding-bottom 5px，尾焰贴近键盘上方约 5px */
+        height: 60px;
+        bottom: var(--kb-height);
+        /* 481px~768px 战机 60px 高：.input-area 60px + padding-bottom 5px，尾焰完整停在键盘上方约 7~8px */
     }
 
     /* 调整答案显示位置 - 在炮塔上方10px左右，与PC端保持一致 */
     .game-container.with-keyboard .answer-display {
-        bottom: 45px;
-        /* 相对于input-area，炮塔在50%位置（约35px），答案数字在炮塔上方约10px */
+        bottom: 58px;
+        /* 相对于input-area，避免输入数字挡住战机炮尖 */
     }
 }
 
@@ -3392,8 +3404,9 @@ select:focus-visible {
     }
 
     .game-container.with-keyboard .input-area {
+        height: 50px;
         bottom: var(--kb-height);
-        /* 小屏手机：.input-area 自带 50px 高 + padding-bottom 5px，尾焰完整停在键盘上方约 5~6px */
+        /* 小屏手机：战机 50px 高 + padding-bottom 5px，尾焰完整停在键盘上方约 5~6px */
     }
 
     .game-container.with-keyboard .answer-display {
@@ -3682,8 +3695,9 @@ select:focus-visible {
     }
 
     .game-container.with-keyboard .input-area {
+        height: 60px;
         bottom: calc(var(--kb-height) + 4px);
-        /* 横屏：真实键盘高度 + 微小余量，确保战机完整贴近键盘上方 */
+        /* 横屏：战机默认 60px 高，容器显式 60px + 4px 余量避免尾焰贴边或裁切 */
     }
 
     .game-container.with-keyboard .answer-display {
@@ -3692,17 +3706,33 @@ select:focus-visible {
     }
 }
 
+/* Pad 横屏：收窄软键盘并底部居中，避免按键拉得过宽难以操作 */
+@media (min-width: 900px) and (orientation: landscape) {
+    body.is-mobile-os .virtual-keyboard {
+        max-width: 560px;
+        margin: 0 auto;
+        border-left: 1px solid rgba(255, 255, 255, 0.08);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px 14px 0 0;
+    }
+}
+
 /* ========================================
-   宽屏设备：强制隐藏虚拟键盘
+   宽屏桌面系统：强制隐藏虚拟键盘；移动/平板 OS 横屏保留软键盘
    ======================================== */
 @media (min-width: 1025px) {
 
-    .virtual-keyboard,
-    .virtual-keyboard.show {
+    body.is-mobile-os .game-wrapper {
+        padding-bottom: 0;
+    }
+
+    body:not(.is-mobile-os) .virtual-keyboard,
+    body:not(.is-mobile-os) .virtual-keyboard.show {
         display: none !important;
     }
 
-    .game-container.with-keyboard .input-area {
+    body:not(.is-mobile-os) .game-container.with-keyboard .input-area {
+        height: auto;
         bottom: 20px;
     }
 }
