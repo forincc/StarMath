@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // DOM元素
     const startScreen = document.getElementById('start-screen');
+    const settingsBackdrop = document.getElementById('settings-backdrop');
     const settingsPanel = document.getElementById('settings-panel');
     const gameContainer = document.getElementById('game-container');
     const scoreElement = document.getElementById('score');
@@ -912,7 +913,13 @@ document.addEventListener('DOMContentLoaded', function () {
         settingsOpenedStageValue = stageStart;
         settingsOpenedInGame = true;
         setSettingsPanelMode(true);
-        hideVirtualKeyboard();
+        // 保留 .with-keyboard 与软键盘原位不动，仅用全屏半透明遮罩覆盖并禁用底层键盘点击
+        if (gameContainer) {
+            gameContainer.classList.add('is-settings-open');
+        }
+        if (settingsBackdrop) {
+            settingsBackdrop.classList.add('active');
+        }
         if (settingsPanel) {
             settingsPanel.classList.add('active');
         }
@@ -922,6 +929,12 @@ document.addEventListener('DOMContentLoaded', function () {
         closeAllCustomSelects();
         if (settingsPanel) {
             settingsPanel.classList.remove('active');
+        }
+        if (settingsBackdrop) {
+            settingsBackdrop.classList.remove('active');
+        }
+        if (gameContainer) {
+            gameContainer.classList.remove('is-settings-open');
         }
         const stageChanged = startStageSelect && startStageSelect.value !== settingsOpenedStageValue;
         settingsOpenedInGame = false;
@@ -943,11 +956,6 @@ document.addEventListener('DOMContentLoaded', function () {
             stopBackgroundMusic();
         }
         resumeGame();
-        if (gameActive && shouldShowVirtualKeyboard() &&
-            (!levelTransition || !levelTransition.classList.contains('active')) &&
-            (!gameOverPanel || !gameOverPanel.classList.contains('active'))) {
-            showVirtualKeyboard();
-        }
     }
 
     function returnToMenu() {
@@ -956,6 +964,12 @@ document.addEventListener('DOMContentLoaded', function () {
         setSettingsPanelMode(false);
         if (settingsPanel) {
             settingsPanel.classList.remove('active');
+        }
+        if (settingsBackdrop) {
+            settingsBackdrop.classList.remove('active');
+        }
+        if (gameContainer) {
+            gameContainer.classList.remove('is-settings-open');
         }
         gameRoundId++;
         gameActive = false;
@@ -1615,6 +1629,15 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         console.log("更新射击器位置:", shooterPosition);
+    }
+
+    // 计算当前 cannon.svg（viewBox 48×68，中心 y=34，炮尖圆心 y=4.2）的实际炮尖半径
+    function getCannonTipRadius() {
+        const cannonImg = shooter && typeof shooter.querySelector === 'function'
+            ? shooter.querySelector('.cannon-img')
+            : null;
+        const imgHeight = (cannonImg && cannonImg.offsetHeight) || (shooter && shooter.offsetHeight) || 60;
+        return imgHeight * (29.8 / 68);
     }
 
     // 开始关卡
@@ -3095,8 +3118,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     shooter.classList.remove('shoot');
                 }, 150);
 
-                // 计算炮管前端的位置（从炮塔中心按角度偏移）
-                const barrelLength = 35; // 增加炮管长度，确保子弹从炮口发射
+                // 计算炮管前端的位置（按 cannon.svg 实际炮尖高度比例偏移）
+                const barrelLength = getCannonTipRadius();
                 const angleRad = launchAngle * (Math.PI / 180);
 
                 const bulletStartPos = {
@@ -4119,7 +4142,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const startAngle = direction === 'left-to-right' ? -maxSweepAngle : maxSweepAngle;
         const endAngle = direction === 'left-to-right' ? maxSweepAngle : -maxSweepAngle;
 
-        // 先旋转炮塔到起始位置
+        // 先禁用旋转过渡并旋转炮塔到起始位置，确保扫射时炮口与发射角度严格同步
+        shooter.classList.add('sweeping');
         shooter.style.transform = `translate(-50%, -50%) rotate(${startAngle}deg)`;
         currentCannonAngle = startAngle; // 更新当前炮塔角度
 
@@ -4185,7 +4209,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 };
 
                 const angleRad = currentAngle * (Math.PI / 180);
-                const barrelLength = 35; // 从炮口位置发射
+                const barrelLength = getCannonTipRadius(); // 按实际炮尖位置发射
                 const bulletStartPos = {
                     x: cannonCenter.x + Math.sin(angleRad) * barrelLength,
                     y: cannonCenter.y - Math.cos(angleRad) * barrelLength
@@ -4367,6 +4391,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // 重置必杀技状态
         isSpecialAttackActive = false;
+        if (shooter) {
+            shooter.classList.remove('sweeping');
+        }
 
         // 冷却样式已在triggerSpecialAttack中添加，这里不需要重复添加
 
@@ -4699,7 +4726,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 updateShockwaveAttackDisplay();
             }, 1000); // 冷却时间
-        }, 2000); // 略大于CSS中定义的1秒动画时间
+        }, 2200); // 略大于CSS中定义的1.6秒动画时间
     }
 
     // 获取所有方程的位置信息（直接读取内存坐标）
@@ -4736,8 +4763,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // 计算冲击波击中方程的时间
     function calculateHitTime(distance, eqRadius) {
         const hitDistance = Math.max(0, distance - eqRadius);
-        const hitTime = (hitDistance / shockwaveAttackRadius) * 800;
-        return Math.max(0, Math.min(hitTime, 1000));
+        const hitTime = (hitDistance / shockwaveAttackRadius) * 1280;
+        return Math.max(0, Math.min(hitTime, 1600));
     }
 
     // 设置碰撞检测时间线
@@ -4820,15 +4847,15 @@ document.addEventListener('DOMContentLoaded', function () {
             if (shockwave.parentNode) {
                 shockwave.remove();
             }
-        }, 1100); // 略大于CSS中定义的1秒动画时间
+        }, 1700); // 略大于CSS中定义的1.6秒动画时间
     }
 
     // 重置炮塔状态
     function resetCannon() {
         if (!shooter) return;
 
-        // 移除被击中的类
-        shooter.classList.remove('hit');
+        // 移除被击中与扫射状态类
+        shooter.classList.remove('hit', 'sweeping');
 
         // 重置炮塔透明度和变换
         shooter.style.opacity = '';

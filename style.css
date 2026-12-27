@@ -33,6 +33,12 @@ a:hover {
     text-decoration: underline;
 }
 
+button,
+select,
+label {
+    -webkit-tap-highlight-color: transparent;
+}
+
 .game-wrapper {
     max-width: 100%;
     height: 100vh;
@@ -276,6 +282,25 @@ a:hover {
 }
 
 /* 设置面板 */
+/* 游戏内打开设置面板时的全屏半透明黑色遮罩（盖住底层元素与软键盘，底层布局纹丝不动） */
+.settings-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.68);
+    z-index: 1040;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease-out, visibility 0s linear 0.22s;
+}
+
+.settings-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.22s ease-out, visibility 0s linear;
+}
+
 .settings-panel {
     position: absolute;
     top: 50%;
@@ -285,7 +310,7 @@ a:hover {
     border: none;
     border-radius: 12px;
     padding: 2rem;
-    z-index: 200;
+    z-index: 1050;
     width: 90%;
     max-width: 600px;
     opacity: 0;
@@ -502,6 +527,8 @@ select:focus-visible {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .custom-select-trigger::after {
@@ -522,7 +549,9 @@ select:focus-visible {
     border-color: rgba(255, 255, 255, 0.2);
 }
 
+.custom-select-trigger:focus,
 .custom-select-trigger:focus-visible,
+.custom-select-trigger:active,
 .custom-select.is-open .custom-select-trigger {
     outline: none;
     border-color: rgba(255, 255, 255, 0.2);
@@ -565,6 +594,7 @@ select:focus-visible {
     cursor: pointer;
     transition: background-color 0.1s ease, color 0.1s ease;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .custom-select-option.is-selected:not(.is-active) {
@@ -626,8 +656,18 @@ select:focus-visible {
     box-shadow: none;
 }
 
-.game-container.active:not(.with-keyboard):not(.level-complete) .in-game-settings-btn {
+.game-container.active:not(.with-keyboard):not(.level-complete):not(.is-settings-open) .in-game-settings-btn {
     display: inline-flex;
+}
+
+.game-container.is-settings-open .virtual-keyboard {
+    pointer-events: none;
+}
+
+@media (max-width: 1024px) {
+    .in-game-settings-btn {
+        display: none !important;
+    }
 }
 
 .key-icon-settings {
@@ -922,6 +962,10 @@ select:focus-visible {
     will-change: transform;
 }
 
+.cannon.sweeping {
+    transition: filter 0.1s ease;
+}
+
 .cannon-img {
     width: 100%;
     height: 100%;
@@ -1175,7 +1219,7 @@ select:focus-visible {
 }
 
 .confirm-overlay {
-    z-index: 960;
+    z-index: 1100;
 }
 
 .confirm-panel {
@@ -1433,8 +1477,8 @@ select:focus-visible {
     border-radius: 999px;
     box-shadow: 0 0 8px rgba(130, 225, 255, 0.9), 0 0 3px #ffffff;
     pointer-events: none;
-    z-index: 100;
-    /* 提高z-index确保显示在最上层 */
+    z-index: 5;
+    /* 高于口算题(0)，低于战机输入区(10)，避免尾迹横穿机身 */
     will-change: transform;
     left: 0;
     top: 0;
@@ -1888,7 +1932,8 @@ select:focus-visible {
     border-radius: 50%;
     transform-origin: center center;
     opacity: 0;
-    z-index: 6;
+    z-index: 12;
+    /* 显示在战机输入区(10)上方，确保炮尖闪光不被机身遮挡 */
     margin-left: -10px;
     margin-top: -10px;
     animation: flash 0.14s ease-out forwards;
@@ -2048,7 +2093,7 @@ select:focus-visible {
     box-shadow: 0 0 28px rgba(94, 196, 255, 0.42), inset 0 0 28px rgba(94, 196, 255, 0.38);
     opacity: 0.9;
     will-change: transform, opacity;
-    animation: shockwaveExpand 1s ease-out forwards;
+    animation: shockwaveExpand 1.6s ease-out forwards;
 }
 
 @keyframes shockwaveExpand {
@@ -2066,7 +2111,7 @@ select:focus-visible {
     }
 
     100% {
-        transform: translate(-50%, -50%) scale(1);
+        transform: translate(-50%, -50%) scale(1.35);
         opacity: 0;
     }
 }
