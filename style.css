@@ -3706,14 +3706,125 @@ body.is-mobile-os .in-game-settings-btn {
     }
 }
 
-/* Pad 横屏：收窄软键盘并底部居中，避免按键拉得过宽难以操作 */
+/* Pad 横屏：72% 居中宽，8 列 × 2 行对称布局
+   第 1 行：1 2 3 4 5 后退 设置 | 第 2 行：6 7 8 9 0 扫射(占2列) | 第 8 列：冲击波(占2行) */
 @media (min-width: 900px) and (orientation: landscape) {
     body.is-mobile-os .virtual-keyboard {
-        max-width: 560px;
+        width: 72%;
+        max-width: 72vw;
         margin: 0 auto;
+        padding: 10px 10px 8px;
         border-left: 1px solid rgba(255, 255, 255, 0.08);
         border-right: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 14px 14px 0 0;
+    }
+
+    body.is-mobile-os .virtual-keyboard.show {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: 48px 48px;
+        gap: 7px;
+    }
+
+    body.is-mobile-os .virtual-keyboard .keyboard-row,
+    body.is-mobile-os .virtual-keyboard .keyboard-row-2,
+    body.is-mobile-os .virtual-keyboard .keyboard-row-3,
+    body.is-mobile-os .virtual-keyboard .keyboard-row-4 {
+        display: contents;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn {
+        height: 48px;
+        width: 100%;
+        position: static;
+        margin: 0;
+    }
+
+    /* 第 1 行：1 2 3 4 5 后退 设置 */
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="1"] {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="2"] {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="3"] {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="4"] {
+        grid-column: 4;
+        grid-row: 1;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="5"] {
+        grid-column: 5;
+        grid-row: 1;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="backspace"] {
+        grid-column: 6;
+        grid-row: 1;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="settings"] {
+        grid-column: 7;
+        grid-row: 1;
+    }
+
+    /* 第 2 行：6 7 8 9 0 扫射（占第 6–7 列宽） */
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="6"] {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="7"] {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="8"] {
+        grid-column: 3;
+        grid-row: 2;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="9"] {
+        grid-column: 4;
+        grid-row: 2;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="0"] {
+        grid-column: 5;
+        grid-row: 2;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn[data-key="space"] {
+        grid-column: 6 / 8;
+        grid-row: 2;
+    }
+
+    /* 第 8 列：冲击波（跨 2 行高度） */
+    body.is-mobile-os .virtual-keyboard .key-btn.enter-key-tall {
+        position: static;
+        right: auto;
+        top: auto;
+        width: 100%;
+        height: 100%;
+        grid-column: 8;
+        grid-row: 1 / 3;
+    }
+
+    body.is-mobile-os .virtual-keyboard .key-btn.enter-key-tall .key-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    body.is-mobile-os .game-container.with-keyboard {
+        --kb-height: 122px;
     }
 }
 
