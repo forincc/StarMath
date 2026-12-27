@@ -2542,9 +2542,9 @@ body.is-mobile-os .in-game-settings-btn {
     grid-column: 2;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
-    gap: 0.65rem;
+    gap: 2em;
     width: 100%;
     max-width: 100%;
     color: #bbb;
@@ -2552,7 +2552,6 @@ body.is-mobile-os .in-game-settings-btn {
 }
 
 #settings-progress-text {
-    flex: 1;
     min-width: 0;
 }
 
