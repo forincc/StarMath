@@ -1,13 +1,12 @@
 :root {
     --ui-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-    --mono-font: 'Courier New', monospace, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: var(--mono-font);
+    font-family: var(--ui-font);
     letter-spacing: 1px;
 }
 
@@ -583,6 +582,63 @@ select:focus-visible {
     display: flex;
     justify-content: center;
     gap: 1rem;
+}
+
+.settings-panel .button-container {
+    width: 100%;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 桌面端游戏内右上角极简设置齿轮（移动端使用软键盘齿轮，避免重复） */
+.in-game-settings-btn {
+    display: none;
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(168, 182, 198, 0.72);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 90;
+    outline: none;
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.in-game-settings-btn:hover {
+    color: #5ec4ff;
+    background-color: rgba(94, 196, 255, 0.08);
+}
+
+.in-game-settings-btn:focus,
+.in-game-settings-btn:focus-visible,
+.in-game-settings-btn:active {
+    outline: none;
+    box-shadow: none;
+}
+
+.game-container.active:not(.with-keyboard):not(.level-complete) .in-game-settings-btn {
+    display: inline-flex;
+}
+
+.key-icon-settings {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #5ec4ff;
+}
+
+.key-icon-settings svg {
+    display: block;
 }
 
 /* 游戏区域 */
@@ -1496,7 +1552,7 @@ select:focus-visible {
     /* 初始透明 */
     transition: opacity 0.2s ease-out, transform 0.4s cubic-bezier(0.25, 0.5, 0.75, 1);
     /* 使用更平滑的贝塞尔曲线 */
-    font-family: 'Noto Sans', sans-serif;
+    font-family: var(--ui-font);
 }
 
 /* 添加激活类 */
@@ -1663,7 +1719,7 @@ select:focus-visible {
     margin-left: 0;
     /* 移除左边距 */
     caret-color: transparent;
-    font-family: 'Courier New', monospace, 'Noto Sans', sans-serif;
+    font-family: var(--ui-font);
 }
 
 /* 隐藏数字输入框的上下箭头 */
@@ -1797,13 +1853,13 @@ select:focus-visible {
 
 #answer-display {
     font-size: 32px;
-    font-weight: bold;
+    font-weight: 500;
     color: #5ec4ff;
     text-shadow: 0 0 10px rgba(94, 196, 255, 0.65);
     line-height: 1;
     padding-bottom: 2px;
     transform: translateY(10px);
-    font-family: 'Courier New', monospace, 'Noto Sans', sans-serif;
+    font-family: var(--ui-font);
 }
 
 /* 答案文字渐变消失的动画 */
@@ -2363,7 +2419,9 @@ select:focus-visible {
     left: 50%;
     transform: translate(-50%, -50%);
     background: linear-gradient(160deg, rgba(44, 48, 54, 0.95) 0%, rgba(27, 30, 35, 0.97) 100%);
-    padding: 1.4rem 2.6rem;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 1.3rem 2.2rem;
     border-radius: 12px;
     text-align: center;
     z-index: 100;
@@ -2412,6 +2470,7 @@ select:focus-visible {
     font-family: var(--ui-font);
     letter-spacing: 0.3px;
     line-height: 1.5;
+    white-space: nowrap;
 }
 
 /* 长算式自适应字号，防止移动端溢出 */
@@ -2485,7 +2544,7 @@ select:focus-visible {
 /* 响应式调整 */
 @media (max-width: 768px) {
     .level-title {
-        padding: 1rem 1.5rem;
+        padding: 1.1rem 1.4rem;
     }
 
     .level-title .level-number {
@@ -2493,7 +2552,7 @@ select:focus-visible {
     }
 
     .level-title .level-type {
-        font-size: 1.1rem;
+        font-size: 15px;
     }
 
     .falling-equation.equation-long {
@@ -2619,7 +2678,7 @@ select:focus-visible {
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 4px;
     color: #5ec4ff;
-    font-family: 'Noto Sans', sans-serif;
+    font-family: var(--ui-font);
     font-size: 1.3rem;
     font-weight: bold;
     cursor: pointer;
@@ -2821,16 +2880,14 @@ select:focus-visible {
     }
 
     .settings-content {
-        max-width: 500px;
+        max-width: 480px;
         /* 限制最大宽度，保持居中 */
         margin: 0 auto;
-        /* 确保在平板设备上也能居中 */
-        width: auto;
-        /* 根据内容自适应宽度，避免右边空白 */
+        width: 100%;
     }
 
     .setting-group {
-        width: auto;
+        width: 100%;
         /* 根据内容自适应宽度 */
         max-width: 100%;
         /* 不超过父容器宽度 */
@@ -3044,6 +3101,12 @@ select:focus-visible {
 
     /* 保持原有的两列布局（标签在左，控件在右） */
     .settings-content {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .settings-panel .button-container {
+        width: 100%;
         max-width: 100%;
     }
 
@@ -3070,11 +3133,11 @@ select:focus-visible {
     }
 
     .stat-item {
-        padding: 15px 12px;
+        padding: 4px 12px;
+        margin-bottom: 0.35rem;
         background: transparent;
         border-radius: 0;
         border: none;
-        border-bottom: 1px solid rgba(100, 150, 255, 0.1);
         display: flex;
         flex-direction: row;
         /* 确保横向排列 */
@@ -3083,6 +3146,10 @@ select:focus-visible {
         gap: 6px;
         white-space: nowrap;
         /* 防止换行 */
+    }
+
+    .stat-item:last-child {
+        margin-bottom: 0;
     }
 
     .stat-value {
@@ -3289,11 +3356,12 @@ select:focus-visible {
         /* 相对于input-area，炮塔在50%位置（约35px），答案数字在炮塔上方约10px，与PC端保持一致 */
     }
 
-    /* 设置面板调整 - 480px以下使用单列布局（图一） */
+    /* 设置面板调整 - 480px以下使用单列布局，与暂停/重置卡片统一宽度 */
     .settings-panel {
-        max-width: 95%;
+        width: min(320px, 90vw);
+        max-width: 90vw;
         max-height: 85vh;
-        padding: 20px;
+        padding: 1.6rem 1.5rem;
         overflow-y: auto;
     }
 
@@ -3368,7 +3436,12 @@ select:focus-visible {
     }
 
     .settings-content {
+        width: 100%;
         max-width: 100%;
+    }
+
+    .setting-group {
+        width: 100%;
     }
 
     .button-container {
@@ -3404,6 +3477,7 @@ select:focus-visible {
     .level-transition .level-stats {
         width: 100%;
         max-width: 260px;
+        padding: 1.25rem 1.5rem;
         margin-bottom: 1.25rem;
     }
 
@@ -3428,10 +3502,15 @@ select:focus-visible {
         padding: 12px 30px;
     }
 
-    /* 移动端暂停弹窗与重置确认弹窗：标题字号缩小、按钮拉宽贴齐 */
+    .level-title .level-type {
+        font-size: 14px;
+    }
+
+    /* 移动端暂停弹窗与重置确认弹窗：与设置卡片统一宽度与内边距 */
     .pause-panel,
     .confirm-panel {
-        width: min(300px, 88vw);
+        width: min(320px, 90vw);
+        max-width: 90vw;
         min-width: 0;
         padding: 1.6rem 1.5rem;
     }

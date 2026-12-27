@@ -69,9 +69,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const settingsBtn = document.getElementById('settings-btn');
     const startGameBtn = document.getElementById('start-game-btn');
     const cancelSettingsBtn = document.getElementById('cancel-settings-btn');
+    const inGameSettingsBtn = document.getElementById('in-game-settings-btn');
     const nextLevelBtn = document.getElementById('next-level-btn');
     const playAgainBtn = document.getElementById('play-again-btn');
     const backToMenuBtn = document.getElementById('back-to-menu-btn');
+    let settingsOpenedInGame = false;
+    let settingsOpenedStageValue = '1';
 
     // 游戏变量
     let score = 0;
@@ -863,41 +866,97 @@ document.addEventListener('DOMContentLoaded', function () {
         startGame();
     });
 
-    settingsBtn.addEventListener('click', function () {
+    function setSettingsPanelMode(inGame) {
+        if (cancelSettingsBtn) {
+            cancelSettingsBtn.textContent = inGame ? '返回主菜单' : '返回';
+        }
+        if (startGameBtn) {
+            startGameBtn.textContent = inGame ? '继续游戏' : '开始游戏';
+        }
+    }
+
+    function openInGameSettings() {
+        if (!gameActive || isPaused ||
+            (settingsPanel && settingsPanel.classList.contains('active')) ||
+            (levelTransition && levelTransition.classList.contains('active')) ||
+            (gameOverPanel && gameOverPanel.classList.contains('active'))) {
+            return;
+        }
         initAudio();
-        startScreen.classList.add('hidden');
+        if (inGameSettingsBtn && document.activeElement === inGameSettingsBtn) {
+            inGameSettingsBtn.blur();
+        }
 
-        // 确保游戏容器被隐藏，防止游戏内容在设置面板后显示
-        gameContainer.classList.remove('active');
+        // 冻结当前局（但不弹出“游戏已暂停”遮罩，避免双层弹窗）
+        isPaused = true;
+        stopEquationsRenderLoop();
+        stopEquationGeneration();
+        const music = document.getElementById('background-music');
+        if (music && !music.paused) {
+            musicWasPlayingBeforePause = true;
+            try {
+                music.pause();
+            } catch (e) {
+                console.log('暂停背景音乐失败:', e);
+            }
+        } else {
+            musicWasPlayingBeforePause = false;
+        }
 
-        // 显示设置面板
-        settingsPanel.classList.add('active');
-    });
+        // 将起始阶段下拉框同步为当前所在阶段，便于判断是否切换了阶段
+        const stageStart = String(Math.floor((Math.max(1, level) - 1) / 10) * 10 + 1);
+        if (startStageSelect) {
+            startStageSelect.value = stageStart;
+            syncCustomSelects();
+        }
+        settingsOpenedStageValue = stageStart;
+        settingsOpenedInGame = true;
+        setSettingsPanelMode(true);
+        hideVirtualKeyboard();
+        if (settingsPanel) {
+            settingsPanel.classList.add('active');
+        }
+    }
 
-    startGameBtn.addEventListener('click', startGame);
-
-    cancelSettingsBtn.addEventListener('click', function () {
+    function applyInGameSettingsAndResume() {
         closeAllCustomSelects();
-        // 隐藏设置面板
-        settingsPanel.classList.remove('active');
+        if (settingsPanel) {
+            settingsPanel.classList.remove('active');
+        }
+        const stageChanged = startStageSelect && startStageSelect.value !== settingsOpenedStageValue;
+        settingsOpenedInGame = false;
+        setSettingsPanelMode(false);
 
-        // 确保游戏容器被隐藏
-        gameContainer.classList.remove('active');
+        if (stageChanged) {
+            hidePauseOverlay();
+            const existingLevelTitles = document.querySelectorAll('.level-title');
+            existingLevelTitles.forEach(element => element.remove());
+            resetCombatStates();
+            startGame();
+            return;
+        }
 
-        // 显示开始屏幕
-        startScreen.classList.remove('hidden');
-    });
+        // 按最新背景音乐开关同步恢复或保持静音
+        const bgMusicOn = Boolean(bgmusicEnabledCheckbox && bgmusicEnabledCheckbox.checked);
+        musicWasPlayingBeforePause = bgMusicOn;
+        if (!bgMusicOn) {
+            stopBackgroundMusic();
+        }
+        resumeGame();
+        if (gameActive && shouldShowVirtualKeyboard() &&
+            (!levelTransition || !levelTransition.classList.contains('active')) &&
+            (!gameOverPanel || !gameOverPanel.classList.contains('active'))) {
+            showVirtualKeyboard();
+        }
+    }
 
-    nextLevelBtn.addEventListener('click', startNextLevel);
-
-    playAgainBtn.addEventListener('click', function () {
-        gameOverPanel.classList.remove('active');
-        // 直接重新开始游戏而不是打开设置面板
-        // 保持当前关卡设置并重玩当前关卡
-        restartCurrentLevel();
-    });
-
-    backToMenuBtn.addEventListener('click', function () {
+    function returnToMenu() {
+        closeAllCustomSelects();
+        settingsOpenedInGame = false;
+        setSettingsPanelMode(false);
+        if (settingsPanel) {
+            settingsPanel.classList.remove('active');
+        }
         gameRoundId++;
         gameActive = false;
         hidePauseOverlay();
@@ -963,7 +1022,63 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // 刷新菜单存档提示
         refreshProgressUI();
+    }
+
+    settingsBtn.addEventListener('click', function () {
+        initAudio();
+        settingsOpenedInGame = false;
+        setSettingsPanelMode(false);
+        startScreen.classList.add('hidden');
+
+        // 确保游戏容器被隐藏，防止游戏内容在设置面板后显示
+        gameContainer.classList.remove('active');
+
+        // 显示设置面板
+        settingsPanel.classList.add('active');
     });
+
+    if (inGameSettingsBtn) {
+        inGameSettingsBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            this.blur();
+            openInGameSettings();
+        });
+    }
+
+    startGameBtn.addEventListener('click', function () {
+        if (settingsOpenedInGame) {
+            applyInGameSettingsAndResume();
+            return;
+        }
+        startGame();
+    });
+
+    cancelSettingsBtn.addEventListener('click', function () {
+        if (settingsOpenedInGame) {
+            returnToMenu();
+            return;
+        }
+        closeAllCustomSelects();
+        // 隐藏设置面板
+        settingsPanel.classList.remove('active');
+
+        // 确保游戏容器被隐藏
+        gameContainer.classList.remove('active');
+
+        // 显示开始屏幕
+        startScreen.classList.remove('hidden');
+    });
+
+    nextLevelBtn.addEventListener('click', startNextLevel);
+
+    playAgainBtn.addEventListener('click', function () {
+        gameOverPanel.classList.remove('active');
+        // 直接重新开始游戏而不是打开设置面板
+        // 保持当前关卡设置并重玩当前关卡
+        restartCurrentLevel();
+    });
+
+    backToMenuBtn.addEventListener('click', returnToMenu);
 
     // 添加游戏结束画面的回车键事件监听
     document.addEventListener('keydown', function (event) {
@@ -2728,8 +2843,15 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // 全局按键兜底：暂停态支持按 Enter / Space 继续；非暂停失焦态首键即刻生效
+        // 全局按键兜底：游戏中设置面板支持 Esc 继续游戏；暂停态支持 Enter / Space 继续；非暂停失焦态首键即刻生效
         document.addEventListener('keydown', function (e) {
+            if (settingsOpenedInGame && settingsPanel && settingsPanel.classList.contains('active')) {
+                if (e.key === 'Escape' && (!confirmOverlay || !confirmOverlay.classList.contains('active'))) {
+                    e.preventDefault();
+                    applyInGameSettingsAndResume();
+                }
+                return;
+            }
             if (isPaused && gameActive) {
                 if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
                     e.preventDefault();
@@ -4856,6 +4978,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const currentValue = answerInput.value;
 
         switch (key) {
+            case 'settings':
+                openInGameSettings();
+                break;
+
             case 'backspace':
                 // 删除最后一个字符
                 if (currentValue.length > 0) {
